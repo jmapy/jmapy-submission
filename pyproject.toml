@@ -1,0 +1,124 @@
+[project]
+name = "jmapy-submission"
+version = "1.0.0"
+description = "JMAP Submission (RFC 8621) capability for the jmapy client"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Nathan Zilora", email = "njz@cvm.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "jmapy>=1.0.0",
+    "jmapy-mail>=1.0.0",
+    "pydantic>=2.13.3",
+]
+keywords = [
+    "jmap",
+    "jmap-submission",
+    "email",
+    "mail",
+    "submission",
+    "rfc8621",
+    "asyncio",
+    "pydantic",
+]
+# No License :: classifier: with the license expression above, PEP 639 forbids
+# one. The Python versions are the ones CI tests the wheel on.
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Framework :: AsyncIO",
+    "Framework :: Pydantic :: 2",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Communications :: Email",
+    "Topic :: Communications :: Email :: Email Clients (MUA)",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/jmapy/jmapy-submission"
+Documentation = "https://jmapy.github.io/jmapy-submission/"
+Source = "https://github.com/jmapy/jmapy-submission"
+Issues = "https://github.com/jmapy/jmapy-submission/issues"
+
+[tool.pyright]
+include = ["src", "tests"]
+# The oldest Python that requires-python allows, so that using something newer
+# is an error here and not only in CI's run on that Python
+pythonVersion = "3.12"
+reportMissingTypeStubs=false
+reportExplicitAny=false
+reportImportCycles=false
+
+[tool.ruff]
+lint.select = ["ALL"]
+lint.ignore = [
+    "ISC003",
+    "COM812",
+    "D100", "D415", "D101", "D103", "D107", "D102", "D105", "D203", "D212", "D106", "D104",
+    "PLR2004", "PLR0913", "PLR0917",
+    "S101",
+    "TD003",
+    "FIX002",
+    "FBT001",
+    "RET504",
+    "INP001",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# CI's scripts print what they do (T201) and run pip and pytest (S603).
+".github/**" = ["T201", "S603"]
+
+[tool.ruff.format]
+# Python files only: the code blocks in README.md are laid out by hand
+exclude = ["*.md"]
+
+[tool.pytest.ini_options]
+# Run in parallel on every core; `-n0` runs in this process, for a
+# debugger or a single test.
+addopts = ["-n", "auto"]
+
+[tool.coverage.run]
+source = ["jmapy.capability.submission"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+
+[build-system]
+requires = ["uv_build>=0.11.6,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = "src"
+module-name = "jmapy.capability.submission"
+
+[dependency-groups]
+# What the tests need: .github/workflows/test.yml installs it with the wheel
+test = [
+    "pytest>=9.2.0",
+    "pytest-xdist>=3.9.0",
+]
+dev = [
+    { include-group = "test" },
+    "basedpyright>=1.40.2",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+]
+# Sphinx 9.2 needs Python 3.13, which is more than jmapy-submission does. The
+# docs are built with the Python in .python-version. These are markers rather
+# than [tool.uv.dependency-groups] requires-python, which uv writes in uv.lock
+# as a group-requires-python table that uv2nix can't read.
+docs = [
+    "furo>=2025.12.19; python_version >= '3.13'",
+    "sphinx>=9.2.0; python_version >= '3.13'",
+]
